@@ -4,7 +4,7 @@
   "version": "0.5.6",
   "description": "Panel de emojis, kaomojis y símbolos para Windows.",
   "main": "main.cjs",
-  "author": "Kidd Shady · Umbrovex Systems <umbrovex@proton.me>",
+  "author": "Kidd Shady · Umbrovex Systems <umbrovexsystems@gmail.com>",
   "license": "MIT",
   "copyright": "Copyright © 2026 Kidd Shady · Umbrovex Systems",
   "scripts": {
