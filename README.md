@@ -61,7 +61,7 @@ npm run test:package
 
 `npm run icons` hornea `assets/icon.ico`, `assets/icon.png` y `assets/tray-{16,20,24,32}.png` desde `tools/icons.mjs`: una carita rellena amarilla, con volumen, sola sobre transparente: a diferencia del resto de las apps, Moji no lleva baldosa. Hasta 24 px usa una versión ajustada al píxel para que se lea en la bandeja. La hoja de control, con cada tamaño a 1:1 y ampliado, queda en `.shots/icons.png`.
 
-`npm run catalog` reconstruye el catálogo desde Emojibase (datos CLDR/Unicode) más la selección local de kaomojis y símbolos. Los kaomojis llevan un nombre propio (es lo que dicen el tooltip y la vista previa). Los ids no se tocan nunca: Más usados guarda los usos por id. El generador es una herramienta de desarrollo; el programa no necesita la dependencia de datos completa en ejecución.
+`npm run catalog` reconstruye el catálogo desde Emojibase (datos CLDR/Unicode) más la selección local de kaomojis y símbolos. Los kaomojis llevan un nombre propio (es lo que dice la vista previa). Los ids no se tocan nunca: Más usados guarda los usos por id. El generador es una herramienta de desarrollo; el programa no necesita la dependencia de datos completa en ejecución.
 
 ## Implementación y límites
 

@@ -385,8 +385,6 @@ function render(mode = 'still') {
     b.dataset.kind = item.kind;
     b.dataset.index = index;
     b.setAttribute('aria-label', item.label);
-    b.dataset.tip = item.label;
-    b.dataset.tipSide = 'top';
     const span = document.createElement('span');
     span.className = 'glyph';
     span.textContent = variant(item, toneFor(item));

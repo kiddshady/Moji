@@ -63,7 +63,7 @@ const items = es
   }));
 
 /* ── Kaomojis ─────────────────────────────────────────────────────────────────
-   [carácter, nombre]. El nombre es lo que dicen el tooltip y la vista previa;
+   [carácter, nombre]. El nombre es lo que dice la vista previa;
    el id sale de la categoría y la posición, así que agregar va al final. */
 
 const kaos = {
