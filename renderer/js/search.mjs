@@ -4,11 +4,23 @@
 
 export const normalize = (text) => String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
+/* El texto donde se busca, por ítem: se normaliza una sola vez. Hacerlo en cada
+   tecla eran los 2138 caracteres del catálogo enteros cada vez. */
+const haystacks = new WeakMap();
+function haystackOf(i) {
+  let text = haystacks.get(i);
+  if (text === undefined) {
+    text = normalize(`${i.label} ${i.tags || ''} ${i.category} ${i.value}`);
+    haystacks.set(i, text);
+  }
+  return text;
+}
+
 export function searchItems(items, query) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   if (!words.length) return items;
   return items.filter((i) => {
-    const haystack = normalize(`${i.label} ${i.tags || ''} ${i.category} ${i.value}`);
+    const haystack = haystackOf(i);
     return words.every((w) => haystack.includes(w));
   });
 }
