@@ -15,7 +15,18 @@
 
 const { app, BrowserWindow, ipcMain, globalShortcut, Tray, Menu, nativeImage, nativeTheme, screen, clipboard } = require('electron');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+
+/* Prioridad normal, arranque como arranque. El Programador de tareas (la tarea
+   que abre Moji elevado) lanza con prioridad «menor a la normal» si la tarea no
+   pide otra: con la PC ocupada, cada ida y vuelta con el renderer pasaba de
+   0,8 ms a 50, con picos de 2,7 s. Va antes que nada. */
+try {
+  os.setPriority(os.constants.priority.PRIORITY_NORMAL);
+} catch (err) {
+  console.error('[prioridad]', err.message);
+}
 
 /** El fondo de --op-bg en hex (tokens.test.mjs lo compara con el del splash). */
 const BG = '#0a0a0a';
