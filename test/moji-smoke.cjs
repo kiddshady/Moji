@@ -181,6 +181,11 @@ app.whenReady().then(async () => {
   await until(async () => (await typed()) === '👍🏻' + kao + '√', 'symbol inserted');
   await until(() => win.isVisible() && win.isFocused(), 'panel stays open and focused after insert');
 
+  // Dos clics seguidos: el segundo espera su turno, no se pierde.
+  await js(`{const b=document.querySelector("${LIVE}");b.click();b.click()}`);
+  await until(async () => (await typed()) === '👍🏻' + kao + '√√√', 'rapid clicks are queued');
+  await until(() => win.isVisible() && win.isFocused(), 'panel stays open and focused after insert');
+
   // Después de insertar, Esc cierra directo aunque haya una búsqueda escrita.
   win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' });
   await until(() => !win.isVisible(), 'Esc closes after insert');

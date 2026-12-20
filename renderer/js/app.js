@@ -97,7 +97,8 @@ let byId;
 let category = 'all';
 let visible = [];     // los ítems de la grilla, en orden: data-index apunta acá
 let settingsOpen = false;
-let sending = false;
+let queue = Promise.resolve(); // las elecciones, de a una y en orden
+let batch = 0;        // al cerrar o ante un error cambia, y lo que quedaba en la cola no sale
 let inserted = false; // después de insertar, Esc cierra directo
 let noticeTimer;
 let previewed;
@@ -425,11 +426,17 @@ $('results').addEventListener('contextmenu', (e) => {
   choose(item, true);
 });
 
-async function choose(item, copyOnly = false) {
-  if (sending) return;
-  sending = true;
+/* Insertar tarda poco más de una décima (el foco va y vuelve). Lo que se elige
+   mientras tanto espera su turno: antes ese clic se perdía sin aviso. */
+function choose(item, copyOnly = false) {
+  const tone = toneFor(item);
+  const mine = batch;
+  queue = queue.then(() => (mine === batch ? send(item, tone, copyOnly) : null));
+}
+
+async function send(item, tone, copyOnly) {
   try {
-    const result = await api.choose(item.id, toneFor(item), copyOnly);
+    const result = await api.choose(item.id, tone, copyOnly);
     state = result.state;
     if (copyOnly) {
       notice('Copiado');
@@ -438,9 +445,8 @@ async function choose(item, copyOnly = false) {
       inserted = true;
     }
   } catch (e) {
+    batch++;
     notice(e.message, true);
-  } finally {
-    sending = false;
   }
 }
 
@@ -648,6 +654,11 @@ function vertical(chars, from, dir) {
 
 document.addEventListener('keydown', (e) => {
   if (Modal.isOpen) return;
+  // Enter apretado elige una vez: repetido, llenaría la cola.
+  if (e.key === 'Enter' && e.repeat) {
+    e.preventDefault();
+    return;
+  }
   if (e.key === 'Escape') {
     e.preventDefault();
     if (Menu.isOpen) { Menu.close(); return; }
@@ -730,7 +741,10 @@ api.onOpen((s) => {
   $('search').focus();
   if (!state.shortcutOK) notice('El atajo está ocupado. Podés cambiarlo en Ajustes.', true);
 });
-api.onClose(clearOverlays);
+api.onClose(() => {
+  batch++;
+  clearOverlays();
+});
 
 try {
   [state, catalog] = await Promise.all([
