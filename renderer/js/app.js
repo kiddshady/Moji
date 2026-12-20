@@ -97,6 +97,7 @@ let byId;
 let category = 'all';
 let visible = [];     // los ítems de la grilla, en orden: data-index apunta acá
 let settingsOpen = false;
+let shown = false;    // ¿el panel está abierto? document.hidden no sirve: antes de mostrarse por primera vez dice que no
 let queue = Promise.resolve(); // las elecciones, de a una y en orden
 let batch = 0;        // al cerrar o ante un error cambia, y lo que quedaba en la cola no sale
 let inserted = false; // después de insertar, Esc cierra directo
@@ -160,7 +161,7 @@ function drop(el) {
    su lugar (antes cambiaba de un cuadro al otro). Si estaba oculto, entra con
    un renglón nuevo: un nodo fresco, así swap() no compara contra un texto que
    ya no está. */
-function notice(message, error = false) {
+function notice(message, error = false, ms = error ? 7000 : 2000) {
   clearTimeout(noticeTimer);
   const n = $('notice');
   n.classList.toggle('error', error);
@@ -175,7 +176,7 @@ function notice(message, error = false) {
     n.replaceChildren(fresh);
     arrive(n);
   }
-  noticeTimer = setTimeout(() => leave(n), error ? 7000 : 2000);
+  noticeTimer = setTimeout(() => leave(n), ms);
 }
 
 async function settings(patch) {
@@ -517,11 +518,19 @@ $('update-action').onclick = async () => {
 api.onUpdate((u) => {
   if (!state) return;
   renderUpdate(u);
-  if (u.state === 'ready' && announced !== u.version && !settingsOpen) {
-    announced = u.version;
-    notice(`Moji ${u.version} está lista: instalala desde Ajustes`);
-  }
+  announce();
 });
+
+/* El aviso de versión lista, una vez por arranque y con el panel a la vista. La
+   descarga termina segundos después de prender la PC, con Moji escondido: el
+   aviso salía y se iba sin que nadie lo viera, y como Windows al apagarse no
+   deja instalar, la versión nueva quedaba bajada y sin instalar por semanas. */
+function announce() {
+  const u = state.update;
+  if (!shown || settingsOpen || u?.state !== 'ready' || announced === u.version) return;
+  announced = u.version;
+  notice(`Moji ${u.version} está lista: instalala desde Ajustes`, false, 6000);
+}
 
 /* ── Ajustes ────────────────────────────────────────────────────────────────
    Panel y Ajustes ocupan la misma celda: la que se va se desvanece y la otra
@@ -730,6 +739,7 @@ function clearOverlays() {
 
 api.onOpen((s) => {
   if (!catalog) return;
+  shown = true;
   state = s;
   inserted = false;
   category = 'all';
@@ -740,8 +750,10 @@ api.onOpen((s) => {
   render();
   $('search').focus();
   if (!state.shortcutOK) notice('El atajo está ocupado. Podés cambiarlo en Ajustes.', true);
+  else announce();
 });
 api.onClose(() => {
+  shown = false;
   batch++;
   clearOverlays();
 });
