@@ -46,6 +46,7 @@ if (process.env.MOJI_USERDATA) app.setPath('userData', process.env.MOJI_USERDATA
 process.env.EMOJIPANEL_DATA = process.env.MOJI_DATA || path.join(app.getPath('userData'), 'data');
 
 const store = require('./src/store.cjs');
+const { keepAlive } = require('./src/recover.cjs');
 const native = require('./src/native.cjs');
 const catalog = require('./src/catalog.cjs');
 const updater = require('./src/updater.cjs');
@@ -319,6 +320,7 @@ async function start() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.session.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
+  keepAlive(win);
   win.on('blur', () => { if (!opening && !busy) hide(); });
   /* Al insertar, Moji le da el foco a la otra app un instante (y mientras
      abre, todavía no lo tiene): sin esto, Windows cambiaría el acrílico por
